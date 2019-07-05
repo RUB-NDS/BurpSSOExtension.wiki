@@ -1,7 +1,7 @@
 # About EsPReSSO
 [![Build Status](https://travis-ci.org/RUB-NDS/BurpSSOExtension.svg?branch=master)](https://travis-ci.org/RUB-NDS/BurpSSOExtension)
 ![licence](https://img.shields.io/badge/License-GPLv2-brightgreen.svg)
-[![release](https://img.shields.io/badge/Release-v3.1-blue.svg)](https://github.com/RUB-NDS/BurpSSOExtension/releases)
+[![release](https://img.shields.io/badge/Release-v3.3.1-blue.svg)](https://github.com/RUB-NDS/BurpSSOExtension/releases)
 ![status](https://img.shields.io/badge/Status-beta-yellow.svg)
 
 ## Extension for Processing and Recognition of Single Sign-On Protocols
@@ -25,4 +25,4 @@ EsPReSSO is designed so that all features are available for the [Burp Suite Comm
 Welcome to the Wiki page for EsPReSSO; an **E**xten**s**ion for **P**rocessing and **R**ecognition of **S**ingle **S**ign-**O**n Protocols for Port Swigger's Burp Suite.  This wiki is designed to better explain the Burp EsPReSSO extension, its features, installation instructions, along with some examples of use.
 
 ### Supported Releases
-This wiki is up-to-date for [EsPReSSO version 3.1](https://github.com/RUB-NDS/BurpSSOExtension/releases/tag/v3.1).
+This wiki is up-to-date for [EsPReSSO version 3.3.1](https://github.com/RUB-NDS/BurpSSOExtension/releases/tag/v3.3.1).

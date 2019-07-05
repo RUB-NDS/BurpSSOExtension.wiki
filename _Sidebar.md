@@ -16,3 +16,6 @@
   * [SAML-Based DTD Attacker](Using-EsPReSSO#saml-based-dtd-attacker)
     * [Manual Testing](Using-EsPReSSO#manual-testing-using-espressos-dtd-attacker)
     * [Automatic Testing](Using-EsPReSSO#automated-testing-using-burps-intruder)
+  * [SAML XSW-Attacker](Using-EsPReSSO#SAML-XSW-Attacker)
+  * [SAML XML-Encryption](Using-EsPReSSO#SAML-XML-Encryption-Attacker)
+

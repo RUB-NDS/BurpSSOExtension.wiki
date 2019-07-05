@@ -39,15 +39,6 @@ Below is an example of the DTD-Attacker in EsPReSSO along with a small explanati
 4. Select the encoding of the DTD.  Changing the encoding can allow the tester exploit encoding vulnerabilities of the XML parser.
 5. Click _Modify_ for the changes to be made to the SAML message.  After doing so, the tester can view the SAML message or the encoded SAML message by selecting the above tabs _Source Code_ and _SAMLRequest_.
 
-### **SAML Signature Faking and Signature Exclusion Attacks**
-SAML Signature Faking and Signature Exclusion attacks can easily be tested using EsPReSSO's DTD-Attacker. When the <ds.signature> element is found inside the SAML message, the option to select a signature will be given inside the attacker after selecting either the _Signature Faking_ or _Signature Exclusion_ attacks.  ![Attacker-popup2](../wiki/images/sig_exc_fak.png)
-
-The two functions can be summarized as follows:
-* The implemented **Signature Exclusion** attack deletes the selected signature from the SAML message and re-encodes it as defined in the [protocols](../protocols#saml) page.  Additionally, the tester can delete all signatures from the message by clicking the _Delete all_ button inside the Attacker.
-
-* The **Signature Faking** attack will attempt to replace the certificate by replacing the signing certificate with a certificate with newly created keys, and re-signing the SAML message with the new certificate.  Additionally, by clicking _Fake all_, the tester can delete the entire certificate chain and replace it with a self-signed certificate.
-
-
 
 ## Automated Testing Using Burp's Intruder
 We have also incorporated our DTD attacks as an Intruder Extension to automate some of the DTD attacks (e.g., XXE attacks).  We provide this option to quickly scan servers for possible weaknesses, yet still allowing for more complicated attacks to be completed using manual testing, as described above.  _Please Note_: We do **not** intend automated testing to be a substitute for manual testing but rather a way to automate some of the simpler tests.
@@ -72,6 +63,105 @@ A brief explanation is given on how to start the automated tool.
 
 6. Click _OK_.
 ![Attacker-popup2](../wiki/images/attacker-popup2.PNG)
+
+
+# **SAML Signature Faking and Signature Exclusion Attacks**
+SAML Signature Faking and Signature Exclusion attacks can easily be tested using EsPReSSO's DTD-Attacker. When the <ds.signature> element is found inside the SAML message, the option to select a signature will be given inside the attacker after selecting either the _Signature Faking_ or _Signature Exclusion_ attacks.  ![Attacker-popup2](../wiki/images/sig_exc_fak.png)
+
+The two functions can be summarized as follows:
+* The implemented **Signature Exclusion** attack deletes the selected signature from the SAML message and re-encodes it as defined in the [protocols](../protocols#saml) page.  Additionally, the tester can delete all signatures from the message by clicking the _Delete all_ button inside the Attacker.
+
+* The **Signature Faking** attack will attempt to replace the certificate by replacing the signing certificate with a certificate with newly created keys, and re-signing the SAML message with the new certificate.  Additionally, by clicking _Fake all_, the tester can delete the entire certificate chain and replace it with a self-signed certificate.
+
+
+# SAML XSW Attacker
+As of version 3.3, EsPReSSO comes with a refactored XML-Signature-Wrapping Attacker which can be used for manual and automated testing of SAML endpoints.
+
+## Manual Testing Using the XSW Attacker
+After a signed SAML message has been intercepted using the Burp Proxy and shown in EsPReSSO, you can open the XSW-Attacker by navigating to the *SAML* tab and then the *Attacker* tab.  Select *Signature Wrapping* from the drop down menu, as shown in the screenshot below
+
+![](images/choose_xsw.png)
+
+To simplify its use, the XSW-Attacker performs the attack in a two step process of *initialization* and *execution*, as reflected by its two tabs *Init Attack* and *Execute Attack*. The interface of the XSW-Attacker is depicted below.
+
+![XSW-Attacker overview](images/init.png)
+
+ The *Init Attack* tab displays the current SAML message. To execute a signature wrapping attack, a payload needs to be configured in a way that values of the originally signed message are replaced with values of the attacker's choice. To do this, enter the value of a text-node you wish to replace in the *Current value* text-field. Insert the replacement value in the text-field labeled *New value* and click the *Add* button. Multiple values can be provided; however, all of which must be child nodes of the signed element. Valid substitution pairs and the corresponding XPath selectors are displayed in the *Modifications Table*. To delete an entry from the table, select the entry and press `Del`, or use the right-click menu.
+
+Next, click the *Generate vectors* button - this will prepare the payloads accordingly and brings the *Execute Attack* tab to the front of the screen. 
+
+![](images/execute.png)
+
+At the top of the *Execute Attack* tab, select one of the pre-generated payloads. The structure of the selected vector is explained in a shorthand syntax in the text area below the selector.
+
+The text-area labeled *Attack vector* is editable and can be used to manually fine-tune the chosen payload if necessary. The button *Pretty print* opens up a syntax-highlighted overview of the current vector.
+
+To submit the manipulated SAML response, use Burp's *Forward* button (or *Go*, while in the Repeater).
+
+## Automated Testing with Burp Intruder
+Burp's Intruder tool allows the sending of automated requests with varying payloads to a test target and analyzes the responses. EsPReSSO now includes a Payload Generator called *XSW Payloads* to facilitate when testing the XML processing endpoints for XSW vulnerabilities. The following paragraphs explain how to use the automated XSW attacker with a SAML response.
+
+First, open an intercepted request in Burp's Intruder (e.g., by pressing `Ctrl+i`). For the attack type, select *Sniper*. Open the Intruder's *Positions* tab, clear all payload positions but the value of the XML message (the `SAMLResponse` parameter, in our example). *Note: the XSW-Attacker can only handle XML messages that contain exactly one XML Signature.*
+Next, switch to the Payloads tab and for the Payload Type, select *Extension-generated*. From the newly added *Select generator* drop-down menu, choose *XSW Payloads*, as depicted in the screenshot below.
+
+![](images/intruder_selection.png)
+
+While still in the Payloads tab, disable the URL-encoding checkbox in the *Payload Encoding* section, since EsPReSSO deals with the encoding automatically and should suffice for most cases.
+
+Click the *Start Attack* button and a new window will pop up. This window is shown below and is similar to the XSW Attacker's *Init Attack* tab.
+
+![](images/intruder_config.png)
+
+Configure the payload as explained in the section above. In addition, a schema analyzer can be selected and checkboxes at the bottom of the window allow the tester to choose a specific encoding. However, for most cases the detected presets should be correct.
+
+Click the *Start Attack* button and the Intruder will start sending each of the pre-generated vectors to the configured endpoint. Note that this may result in a **huge** number of outgoing requests. To make it easier to recognize the successful Signature Wrapping attacks, it is recommended to use the Intruder's *Grep-Match* functionality. As an example, consider adding the replacement values from the Modifications Table as a *Grep-Match* rule in the Intruder's *Options* tab. By doing so, a successful attack vector will be marked with a checkmark in the results table, if the response includes any of the configure grep rules.
+
+# SAML XML-Encryption Attacker
+
+Once a SAML response which contains an `EncryptedAssertion` has been intercepted, open the SAML tab, select the `Attacks` pane, and choose `Encryption` from the dropdown menu. This works in Burp's Proxy, as well as in the Repeater tool, and is depicted below.
+
+
+![Selecting the encryption attacker](images/choosing_encryption_attacker.png)
+
+
+As XML Encryption makes use of hybrid encryption, the symmetric session key is encrypted using the recipient's public key. Since the key is public, anybody can use it to encrypt a selected symmetric key and submit a valid encryption of arbitrary messages to the recipient. This is incredibly helpful because it allows us to produce ciphertexts that decrypt the chosen plaintexts. To accomplish this, one can purposefully send invalidly padded messages, or messages containing invalid XML, as a method to trigger and analyze the different reactions of the decryption endpoint (i.e, turning the endpoint into a *decryption oracle*). To facilitate these investigations, the new Encryption Attacker makes this process dead simple.
+
+
+![The revised encryption attack tab](images/encryptionattack.png)
+
+
+The screenshot above shows the essential interface of the new encryption tab:
+
+At the top, the certificate used to encrypt the symmetric session key can be pasted into the text field. This field will be pre-filled automatically if the intercepted SAML message includes a certificate in the `KeyInfo` child element of the `EncryptedData` element. The *Update Certificate* checkboxes above the text area can be used to include the certificate in the manipulated SAML message.
+
+
+In the *Symmetric Key* text field, the hexadecimal value of the symmetric session key can be set. Choose the asymmetric algorithm from the dropdown menu and click *Encrypt key* -- this will update the corresponding `KeyInfo` elements of the intercepted SAML message. 
+
+
+The payload in the text area labeled *XML data* can now be entered. Any update in the XML data field will also be reflected in the hexadecimal representation of the payload (found on right of the XML data field). Note that this is automatically padded to the blocklength required by the symmetric algorithm selected below. However, the payload and the padding can be manually adjusted in the hex editor field.
+
+
+Eventually, click the *Encrypt content* button to generate the encrypted payload. This will apply the changes to the intercepted SAML message, and the manipulated message using Burp's *Forward* or *Go* button can now be forwarded, as usual.
+
+Please refer [to our blogpost](https://web-in-security.blogspot.com/2019/06/probing-for-xml-encryption-weaknesses_15.html) for more detailed examples of how to test for Bleichenbacher oracles and vulnerable implementations of the CBC mode decryption in SAML endpoints.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
